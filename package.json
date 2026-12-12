@@ -1,0 +1,12 @@
+{
+  "name": "ets2-carplay",
+  "version": "1.0.0",
+  "description": "ETS2 / ATS CarPlay Infotainment",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}
