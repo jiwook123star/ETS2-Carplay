@@ -9,13 +9,10 @@
 </head>
 <body>
 
-  <!-- ========================================================================
-       APPLE CARPLAY DISPLAY UNIT
-       ======================================================================== -->
   <div class="carplay-bezel">
     <div class="carplay-screen" id="carplay-screen">
 
-      <!-- LEFT SIDEBAR (정통 CarPlay 독) -->
+      <!-- LEFT SIDEBAR -->
       <aside class="cp-sidebar">
         <div class="cp-status-cluster">
           <div class="cp-clock" id="cp-clock">12:00</div>
@@ -27,7 +24,7 @@
           </div>
         </div>
 
-        <!-- 고정 앱 아이콘 3개 (지도 / 현재 미디어 / 후방카메라) -->
+        <!-- 고정 앱 아이콘 3개 (지도 / YouTube Music / 후방카메라) -->
         <nav class="cp-dock-apps">
           <button class="dock-squircle app-maps" data-nav="maps" title="지도">
             <svg viewBox="0 0 24 24" fill="none">
@@ -35,15 +32,14 @@
             </svg>
           </button>
 
-          <button class="dock-squircle app-media is-spotify" id="dock-media-btn" data-nav="media" title="미디어">
-            <svg id="dock-media-svg" viewBox="0 0 24 24" fill="none">
-              <path d="M9 18V6.2L20 4.2V16" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="6.5" cy="18" r="2.5" fill="#fff"/>
-              <circle cx="17.5" cy="16" r="2.5" fill="#fff"/>
+          <button class="dock-squircle app-media is-youtube" data-nav="media" title="YouTube Music">
+            <svg viewBox="0 0 24 24" fill="#fff">
+              <circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="1.8"/>
+              <path d="M10 8.5L16 12L10 15.5V8.5Z"/>
             </svg>
           </button>
 
-          <button class="dock-squircle app-camera" id="dock-cam-btn" data-nav="camera" title="후방카메라 수동 열기/닫기">
+          <button class="dock-squircle app-camera" id="dock-cam-btn" data-nav="camera" title="후방카메라">
             <svg viewBox="0 0 24 24" fill="none">
               <rect x="3" y="6" width="18" height="12.5" rx="3.2" stroke="#fff" stroke-width="1.9"/>
               <circle cx="12" cy="12.3" r="3.2" stroke="#fff" stroke-width="1.9"/>
@@ -52,7 +48,6 @@
           </button>
         </nav>
 
-        <!-- 하단 CarPlay 홈/앱 그리드 토글 버튼 -->
         <button class="cp-home-btn" id="cp-home-toggle" title="대시보드 / 앱 목록 전환"></button>
       </aside>
 
@@ -63,7 +58,6 @@
         <section class="cp-view active" id="view-dashboard">
           <div class="dashboard-split">
 
-            <!-- 좌측: Apple Maps 스타일 도로 + 플로팅 텔레메트리 HUD -->
             <div class="cp-card dash-map-card">
               <div class="vector-map-layer" id="dash-vector-map">
                 <svg class="map-svg" viewBox="0 0 600 580" preserveAspectRatio="xMidYMid slice">
@@ -86,7 +80,7 @@
               </div>
 
               <div class="map-overlay-top">
-                <div class="eu-speed-sign" title="현재 도로 제한속도">80</div>
+                <div class="eu-speed-sign">80</div>
                 <div class="glass-pill" id="dash-drive-pill">
                   <span class="status-dot" id="dash-status-dot"></span>
                   <span id="dash-drive-text">정차 · 대기 중</span>
@@ -134,17 +128,14 @@
                 </div>
 
                 <div class="hud-actions">
-                  <button class="ios-pill-btn primary" id="btn-dash-open-cam">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12.5" rx="3" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12.2" r="3" stroke="currentColor" stroke-width="2"/></svg>
-                    후방카메라
-                  </button>
+                  <button class="ios-pill-btn primary" id="btn-dash-open-cam">후방카메라</button>
                   <button class="ios-pill-btn" data-nav="vehicle">차량 정보</button>
                   <button class="ios-pill-btn" id="btn-live-telemetry">실게임 연결</button>
                 </div>
               </div>
             </div>
 
-            <!-- 우측 상단: 턴바이턴 안내 카드 (POI 연동) -->
+            <!-- 우측 상단: 턴바이턴 안내 카드 -->
             <div class="cp-card dash-turn-card" data-nav="maps">
               <div class="turn-header-green" id="dash-turn-header">
                 <div class="turn-glyph">
@@ -178,38 +169,25 @@
               </div>
             </div>
 
-            <!-- 우측 하단: CarPlay Now Playing 카드 -->
-            <div class="cp-card dash-media-card" id="dash-media-card" data-brand="spotify">
+            <!-- 우측 하단: YouTube Music 바로가기 카드 -->
+            <div class="cp-card dash-media-card" data-brand="youtube">
               <div class="media-ambient-glow"></div>
-
               <div class="mini-media-top">
-                <div class="ios-segment compact">
-                  <button class="seg-btn active" data-platform="spotify">Spotify</button>
-                  <button class="seg-btn" data-platform="apple">Apple</button>
-                  <button class="seg-btn" data-platform="youtube">YouTube</button>
-                </div>
+                <span class="glass-pill">YouTube Music · Electron</span>
                 <button class="text-link-btn" data-nav="media">전체화면 ›</button>
               </div>
-
               <div class="mini-media-body" data-nav="media">
-                <div class="cover-art mini" id="mini-cover"></div>
-                <div class="mini-track-meta">
-                  <div class="mini-track-title" id="mini-title">Midnight Highway (ETS2 Mix)</div>
-                  <div class="mini-track-artist" id="mini-artist">Euro Truck Synth · Spotify</div>
+                <div class="cover-art mini grad-youtube">
+                  <svg viewBox="0 0 24 24" fill="#fff"><path d="M9.5 7.8L17.2 12L9.5 16.2V7.8Z"/></svg>
                 </div>
-                <div class="eq-bars" id="mini-eq">
-                  <span></span><span></span><span></span>
+                <div class="mini-track-meta">
+                  <div class="mini-track-title">YouTube Music 열기</div>
+                  <div class="mini-track-artist">로그인 유지 · 백그라운드 재생 지원</div>
                 </div>
               </div>
-
-              <div class="mini-transport">
-                <button class="transport-icon" data-media-action="prev" title="이전">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-                </button>
-                <button class="transport-icon play-btn" id="mini-play-btn" data-media-action="toggle" title="재생/일시정지"></button>
-                <button class="transport-icon" data-media-action="next" title="다음">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zm-10 12l8.5-6L6 6z"/></svg>
-                </button>
+              <div class="hud-actions">
+                <button class="ios-pill-btn primary" data-nav="media">YouTube Music 실행</button>
+                <button class="ios-pill-btn" data-nav="safari">Safari</button>
               </div>
             </div>
 
@@ -252,6 +230,13 @@
                 <span class="tile-name">차량 정보</span>
               </button>
 
+              <button class="app-tile" data-nav="media">
+                <span class="tile-icon grad-youtube">
+                  <svg viewBox="0 0 24 24" fill="#fff"><path d="M9.5 7.8L17.2 12L9.5 16.2V7.8Z"/></svg>
+                </span>
+                <span class="tile-name">YouTube Music</span>
+              </button>
+
               <button class="app-tile" data-nav="safari">
                 <span class="tile-icon grad-safari">
                   <svg viewBox="0 0 24 24" fill="none">
@@ -261,35 +246,6 @@
                   </svg>
                 </span>
                 <span class="tile-name">Safari</span>
-              </button>
-
-              <button class="app-tile" data-open-platform="spotify">
-                <span class="tile-icon grad-spotify">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M5.5 9.8C9.8 8.4 14.9 8.7 18.8 10.7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-                    <path d="M6.8 13.4C10.3 12.3 14.4 12.6 17.5 14.3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M8.1 16.8C10.8 16 13.9 16.3 16.2 17.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
-                  </svg>
-                </span>
-                <span class="tile-name">Spotify</span>
-              </button>
-
-              <button class="app-tile" data-open-platform="apple">
-                <span class="tile-icon grad-apple">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M9 17.5V6.5L19 4.5V15.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="6.8" cy="17.5" r="2.4" fill="#fff"/>
-                    <circle cx="16.8" cy="15.5" r="2.4" fill="#fff"/>
-                  </svg>
-                </span>
-                <span class="tile-name">Apple Music</span>
-              </button>
-
-              <button class="app-tile" data-open-platform="youtube">
-                <span class="tile-icon grad-youtube">
-                  <svg viewBox="0 0 24 24" fill="#fff"><path d="M9.5 7.8L17.2 12L9.5 16.2V7.8Z"/></svg>
-                </span>
-                <span class="tile-name">YouTube</span>
               </button>
 
               <button class="app-tile" id="tile-live-connect">
@@ -311,106 +267,21 @@
                 <span class="tile-name">다크 / 라이트</span>
               </button>
             </div>
-            <div class="launcher-dots"><span class="active"></span><span></span></div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 3: MEDIA HUB ==================== -->
+        <!-- ==================== VIEW 3: YOUTUBE MUSIC (WEBVIEW) ==================== -->
         <section class="cp-view" id="view-media">
-          <div class="media-app-shell">
-            <header class="cp-topbar">
+          <div class="safari-shell">
+            <header class="safari-bar">
               <button class="back-btn" data-nav="dashboard">‹ 대시보드</button>
-
-              <div class="ios-segment">
-                <button class="seg-btn active" data-platform="spotify">Spotify</button>
-                <button class="seg-btn" data-platform="apple">Apple Music</button>
-                <button class="seg-btn" data-platform="youtube">YouTube</button>
-              </div>
-
-              <div class="glass-pill" id="media-conn-pill">Spotify · Mock</div>
+              <button class="safari-icon-btn" id="ytm-back" title="뒤로">‹</button>
+              <button class="safari-icon-btn" id="ytm-reload" title="새로고침">↻</button>
+              <button class="safari-icon-btn" id="ytm-home" title="유튜브 뮤직 홈">🏠</button>
+              <div class="topbar-title" style="margin-left:6px;">YouTube Music</div>
             </header>
-
-            <div class="media-workspace">
-              <div class="cp-card media-player-card" id="media-player-card" data-brand="spotify">
-                <div class="media-ambient-glow"></div>
-
-                <div class="yt-frame-wrap" id="yt-frame-wrap">
-                  <div id="yt-player"></div>
-                  <div class="yt-tip" id="yt-tip">
-                    일부 영상은 게시자 설정으로 외부 재생이 제한될 수 있습니다. 다른 영상이나 검색어로 테스트해 보세요.
-                  </div>
-                </div>
-
-                <div class="audio-stage" id="audio-stage">
-                  <div class="audio-hero">
-                    <div class="cover-art large" id="full-cover"></div>
-                    <div class="audio-meta">
-                      <span class="platform-tag" id="full-platform-tag">SPOTIFY</span>
-                      <h2 id="full-title">Midnight Highway (ETS2 Mix)</h2>
-                      <p id="full-artist">Euro Truck Synth</p>
-                      <div class="eq-bars large" id="full-eq">
-                        <span></span><span></span><span></span><span></span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="scrubber-wrap">
-                    <div class="slim-track thick">
-                      <div class="slim-fill" id="media-progress-bar" style="width:18%"></div>
-                    </div>
-                    <div class="scrubber-times">
-                      <span id="media-cur">0:42</span>
-                      <span id="media-dur">3:50</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="player-footer">
-                  <div class="mini-transport compact">
-                    <button class="transport-icon" data-media-action="prev" title="이전">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-                    </button>
-                    <button class="transport-icon play-btn" id="full-play-btn" data-media-action="toggle" title="재생/일시정지"></button>
-                    <button class="transport-icon" data-media-action="next" title="다음">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zm-10 12l8.5-6L6 6z"/></svg>
-                    </button>
-                  </div>
-
-                  <div class="volume-slider-box">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-                    <input type="range" id="media-volume" min="0" max="100" value="75" />
-                  </div>
-                </div>
-              </div>
-
-              <div class="cp-card media-queue-card">
-                <div class="platform-tool-panel" id="tool-youtube" hidden>
-                  <div class="panel-label">YouTube URL / 영상 ID / 검색어</div>
-                  <div class="input-row">
-                    <input type="text" class="cp-input" id="yt-input" placeholder="유튜브 링크 또는 검색어 입력" />
-                    <button class="ios-pill-btn primary" id="btn-yt-load">재생</button>
-                  </div>
-                </div>
-
-                <div class="platform-tool-panel" id="tool-spotify">
-                  <div class="panel-label">Spotify Web Playback SDK (미입력 시 Mock 동작)</div>
-                  <div class="input-row">
-                    <input type="password" class="cp-input" id="spotify-token" placeholder="OAuth Access Token 입력" />
-                    <button class="ios-pill-btn" id="btn-spotify-connect">연결</button>
-                  </div>
-                </div>
-
-                <div class="platform-tool-panel" id="tool-apple" hidden>
-                  <div class="panel-label">Apple MusicKit JS (미입력 시 Mock 동작)</div>
-                  <div class="input-row">
-                    <input type="password" class="cp-input" id="apple-token" placeholder="Developer Token 입력" />
-                    <button class="ios-pill-btn" id="btn-apple-connect">연결</button>
-                  </div>
-                </div>
-
-                <div class="panel-label" style="margin-top:4px;">주행 플레이리스트</div>
-                <div class="queue-list" id="playlist-box"></div>
-              </div>
+            <div class="safari-viewport dark-vp">
+              <webview id="ytm-webview" src="https://music.youtube.com" partition="persist:ytm" allowpopups></webview>
             </div>
           </div>
         </section>
@@ -449,7 +320,6 @@
                 <path d="M-20 400 L720 330 M-20 190 L720 150 M160 -20 L230 560 M520 -20 L460 560" stroke="var(--map-road-minor)" stroke-width="14" fill="none"/>
                 <path d="M180 560 C230 410, 340 310, 410 180 C450 105, 495 45, 550 -20" stroke="var(--map-road-major)" stroke-width="50" fill="none" stroke-linecap="round"/>
                 <path d="M180 560 C230 410, 340 310, 410 180 C450 105, 495 45, 550 -20" stroke="#0a84ff" stroke-width="14" fill="none" stroke-linecap="round"/>
-                <!-- 목적지 / POI 핀 -->
                 <g id="map-poi-pin" transform="translate(515, 36)">
                   <circle cx="0" cy="0" r="18" fill="rgba(48,209,88,0.28)"/>
                   <circle cx="0" cy="0" r="10" fill="#30d158" stroke="#fff" stroke-width="3"/>
@@ -466,7 +336,6 @@
                 <div class="eu-speed-sign">80</div>
               </div>
 
-              <!-- 지도 하단 POI 퀵 경유지 버튼 -->
               <div class="map-poi-dock">
                 <button class="poi-btn" data-poi="fuel">⛽ 주유소</button>
                 <button class="poi-btn" data-poi="service">🔧 정비소</button>
@@ -487,7 +356,7 @@
                   <div><span>예상 소요</span><strong id="map-dest-eta">1시간 52분</strong></div>
                 </div>
               </div>
-              <div class="sdk-hint" id="map-poi-hint">
+              <div class="sdk-hint">
                 아래 <strong>주유소 · 정비소 · 휴게소 · 차고지</strong> 버튼을 누르면 가장 가까운 시설로 경로가 즉시 전환됩니다.
               </div>
               <button class="ios-pill-btn primary" data-nav="dashboard">대시보드로 돌아가기</button>
@@ -495,7 +364,7 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 6: VEHICLE APP (스피커 중심 & 연료 상세) ==================== -->
+        <!-- ==================== VIEW 6: VEHICLE APP ==================== -->
         <section class="cp-view" id="view-vehicle">
           <div class="vehicle-shell">
             <header class="cp-topbar">
@@ -505,7 +374,6 @@
             </header>
 
             <div class="vehicle-grid">
-              <!-- 좌측: 스피커 사운드 중심 (Balance / Fader) -->
               <div class="cp-card vehicle-card">
                 <div class="veh-card-head">
                   <div>
@@ -516,8 +384,7 @@
                 </div>
 
                 <div class="cabin-stage">
-                  <div class="cabin-pad" id="sound-pad" title="클릭하거나 드래그하여 사운드 중심 이동">
-                    <!-- 트럭 캐빈 실루엣 & 4채널 스피커 -->
+                  <div class="cabin-pad" id="sound-pad">
                     <span class="spk-label tl">FL</span>
                     <span class="spk-label tr">FR</span>
                     <span class="spk-label bl">RL</span>
@@ -548,7 +415,6 @@
                 </div>
               </div>
 
-              <!-- 우측: 연료 잔량, 현재 연료(L), 예상 주행가능거리 -->
               <div class="cp-card vehicle-card">
                 <div class="veh-card-head">
                   <div>
@@ -603,33 +469,30 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 7: SAFARI BROWSER ==================== -->
+        <!-- ==================== VIEW 7: SAFARI BROWSER (WEBVIEW) ==================== -->
         <section class="cp-view" id="view-safari">
           <div class="safari-shell">
             <header class="safari-bar">
               <button class="back-btn" data-nav="dashboard">‹ 홈</button>
+              <button class="safari-icon-btn" id="safari-back" title="뒤로">‹</button>
+              <button class="safari-icon-btn" id="safari-forward" title="앞으로">›</button>
               <button class="safari-icon-btn" id="safari-reload" title="새로고침">↻</button>
 
               <div class="safari-url-box">
-                <input type="text" class="cp-input" id="safari-url-input" value="https://ko.wikipedia.org/wiki/유로_트럭_시뮬레이터_2" placeholder="URL 또는 검색어 입력" />
+                <input type="text" class="cp-input" id="safari-url-input" value="https://www.google.com" placeholder="URL 또는 검색어 입력" />
                 <button class="ios-pill-btn primary" id="safari-go-btn">이동</button>
               </div>
-
-              <button class="ios-pill-btn" id="safari-newtab-btn" title="새 창으로 열기">새 창 ↗</button>
             </header>
 
             <div class="safari-bookmarks">
-              <button class="bm-chip active" data-url="https://ko.wikipedia.org/wiki/유로_트럭_시뮬레이터_2">📖 ETS2 위키</button>
-              <button class="bm-chip" data-url="https://www.openstreetmap.org/export/embed.html?bbox=9.75%2C53.45%2C10.20%2C53.65&layer=mapnik">🗺️ 유럽 실지도</button>
-              <button class="bm-chip" data-url="https://embed.windy.com/embed2.html?lat=53.55&lon=9.99&zoom=6&level=surface&overlay=rain&menu=&message=true">🌦️ 실시간 날씨</button>
+              <button class="bm-chip active" data-url="https://www.google.com">🔍 Google</button>
+              <button class="bm-chip" data-url="https://www.naver.com">🟩 Naver</button>
               <button class="bm-chip" data-url="https://truckersmp.com">🚛 TruckersMP</button>
+              <button class="bm-chip" data-url="https://www.youtube.com">▶️ YouTube</button>
             </div>
 
             <div class="safari-viewport">
-              <iframe id="safari-frame" src="https://ko.wikipedia.org/wiki/유로_트럭_시뮬레이터_2" title="CarPlay Safari" referrerpolicy="no-referrer"></iframe>
-              <div class="safari-hint-strip">
-                일부 사이트(구글·네이버 등)는 보안 정책상 내장 화면이 차단됩니다. 빈 화면이 나오면 우측 상단 <strong>새 창 ↗</strong>을 눌러주세요.
-              </div>
+              <webview id="safari-webview" src="https://www.google.com" partition="persist:safari" allowpopups></webview>
             </div>
           </div>
         </section>
@@ -638,9 +501,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       DEVELOPER TEST CONTROLLER
-       ======================================================================== -->
+  <!-- DEVELOPER TEST CONTROLLER -->
   <div class="dev-bar" id="dev-bar">
     <div class="dev-head">
       <div class="dev-title">
