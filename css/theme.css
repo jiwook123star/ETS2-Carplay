@@ -1,0 +1,82 @@
+/* ============================================================================
+   APPLE CARPLAY DESIGN TOKENS (Dark Night / Light Day)
+   ============================================================================ */
+:root {
+  --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif;
+
+  /* Surfaces (Dark Mode) */
+  --bg-outer: #08090c;
+  --cp-sidebar: rgba(16, 17, 22, 0.82);
+  --cp-card: rgba(28, 29, 34, 0.78);
+  --cp-card-solid: #1c1c1e;
+  --cp-card-inner: rgba(255, 255, 255, 0.08);
+  --cp-card-inner-hover: rgba(255, 255, 255, 0.16);
+  --cp-border: rgba(255, 255, 255, 0.11);
+  --cp-divider: rgba(255, 255, 255, 0.09);
+
+  /* Typography */
+  --text-main: #ffffff;
+  --text-sub: rgba(235, 235, 245, 0.68);
+  --text-muted: rgba(235, 235, 245, 0.36);
+
+  /* Apple Maps Vector Palette (Dark) */
+  --map-bg-1: #161d29;
+  --map-bg-2: #0f141e;
+  --map-road-minor: rgba(255, 255, 255, 0.08);
+  --map-road-major: #2a3345;
+  --map-road-line: rgba(255, 255, 255, 0.18);
+
+  /* iOS System Accents */
+  --ios-blue: #0a84ff;
+  --ios-green: #30d158;
+  --ios-yellow: #ffd60a;
+  --ios-orange: #ff9f0a;
+  --ios-red: #ff453a;
+
+  /* Media Brand Accents */
+  --brand-spotify: #1db954;
+  --brand-apple: #fa243c;
+  --brand-youtube: #ff0033;
+
+  --radius-card: 20px;
+  --sidebar-w: 76px;
+}
+
+/* CarPlay 주간(라이트) 모드 */
+body.theme-light {
+  --cp-sidebar: rgba(242, 242, 247, 0.86);
+  --cp-card: rgba(255, 255, 255, 0.84);
+  --cp-card-solid: #ffffff;
+  --cp-card-inner: rgba(0, 0, 0, 0.06);
+  --cp-card-inner-hover: rgba(0, 0, 0, 0.12);
+  --cp-border: rgba(0, 0, 0, 0.08);
+  --cp-divider: rgba(0, 0, 0, 0.08);
+
+  --text-main: #111114;
+  --text-sub: rgba(60, 60, 67, 0.72);
+  --text-muted: rgba(60, 60, 67, 0.38);
+
+  --map-bg-1: #e9eff7;
+  --map-bg-2: #dce5f2;
+  --map-road-minor: rgba(255, 255, 255, 0.9);
+  --map-road-major: #ffffff;
+  --map-road-line: rgba(140, 155, 175, 0.35);
+}
+
+/* iOS 18 CarPlay 스타일 메쉬 월페이퍼 */
+.carplay-screen {
+  background:
+    radial-gradient(ellipse 65% 55% at 15% 15%, rgba(255, 55, 95, 0.36), transparent 60%),
+    radial-gradient(ellipse 60% 55% at 85% 20%, rgba(10, 132, 255, 0.44), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 50% 92%, rgba(94, 92, 230, 0.42), transparent 60%),
+    linear-gradient(140deg, #0b0f1e 0%, #141328 50%, #091322 100%);
+}
+
+body.theme-light .carplay-screen {
+  background:
+    radial-gradient(ellipse 60% 55% at 14% 16%, rgba(255, 149, 0, 0.3), transparent 58%),
+    radial-gradient(ellipse 65% 55% at 85% 18%, rgba(90, 200, 250, 0.42), transparent 60%),
+    radial-gradient(ellipse 65% 50% at 50% 92%, rgba(255, 45, 85, 0.2), transparent 60%),
+    linear-gradient(140deg, #e8eef8 0%, #dce5f4 50%, #eef2f9 100%);
+}
