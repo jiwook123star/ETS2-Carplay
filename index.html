@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarPlay Infotainment — ETS2 / ATS</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+</head>
+<body>
+
+  <!-- ========================================================================
+       APPLE CARPLAY DISPLAY UNIT
+       ======================================================================== -->
+  <div class="carplay-bezel">
+    <div class="carplay-screen" id="carplay-screen">
+
+      <!-- LEFT SIDEBAR (정통 CarPlay 독) -->
+      <aside class="cp-sidebar">
+        <div class="cp-status-cluster">
+          <div class="cp-clock" id="cp-clock">12:00</div>
+          <div class="cp-telemetry-net" title="ETS2/ATS 텔레메트리 연결 상태">
+            <div class="signal-bars" id="cp-signal-bars">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="net-badge" id="cp-net-badge">MOCK</span>
+          </div>
+        </div>
+
+        <!-- 고정 앱 아이콘 3개 (지도 / 현재 미디어 / 후방카메라) -->
+        <nav class="cp-dock-apps">
+          <button class="dock-squircle app-maps" data-nav="maps" title="지도">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5L4.8 19.8L12 16.4L19.2 19.8L12 2.5Z" fill="#fff"/>
+            </svg>
+          </button>
+
+          <button class="dock-squircle app-media is-spotify" id="dock-media-btn" data-nav="media" title="미디어">
+            <svg id="dock-media-svg" viewBox="0 0 24 24" fill="none">
+              <path d="M9 18V6.2L20 4.2V16" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="6.5" cy="18" r="2.5" fill="#fff"/>
+              <circle cx="17.5" cy="16" r="2.5" fill="#fff"/>
+            </svg>
+          </button>
+
+          <button class="dock-squircle app-camera" id="dock-cam-btn" data-nav="camera" title="후방카메라 수동 열기/닫기">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="6" width="18" height="12.5" rx="3.2" stroke="#fff" stroke-width="1.9"/>
+              <circle cx="12" cy="12.3" r="3.2" stroke="#fff" stroke-width="1.9"/>
+              <circle cx="17.3" cy="9.2" r="1.1" fill="#ff453a"/>
+            </svg>
+          </button>
+        </nav>
+
+        <!-- 하단 CarPlay 홈/앱 그리드 토글 버튼 -->
+        <button class="cp-home-btn" id="cp-home-toggle" title="대시보드 / 앱 목록 전환"></button>
+      </aside>
+
+      <!-- MAIN STAGE -->
+      <main class="cp-stage">
+
+        <!-- ==================== VIEW 1: SPLIT DASHBOARD ==================== -->
+        <section class="cp-view active" id="view-dashboard">
+          <div class="dashboard-split">
+
+            <!-- 좌측 56%: Apple Maps 스타일 실시간 도로 + 플로팅 텔레메트리 HUD -->
+            <div class="cp-card dash-map-card">
+              <!-- 벡터 도로 그래픽 (주행 시 조향/속도감 반영) -->
+              <div class="vector-map-layer" id="dash-vector-map">
+                <svg class="map-svg" viewBox="0 0 600 580" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="routeGlow" x1="0" y1="1" x2="0" y2="0">
+                      <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.95"/>
+                      <stop offset="100%" stop-color="#5ac8fa" stop-opacity="0.9"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- 보조 도로망 -->
+                  <path d="M-20 420 L620 355 M-20 215 L620 175 M110 -10 L185 600 M445 -10 L395 600" stroke="var(--map-road-minor)" stroke-width="12" fill="none"/>
+                  <path d="M-20 420 L620 355 M-20 215 L620 175" stroke="var(--map-road-line)" stroke-width="1.5" stroke-dasharray="10 10" fill="none"/>
+                  <!-- 고속도로 본선 -->
+                  <path d="M210 600 C225 460, 295 360, 320 220 C338 120, 370 50, 410 -20" stroke="var(--map-road-major)" stroke-width="46" fill="none" stroke-linecap="round"/>
+                  <!-- 경로 하이라이트 -->
+                  <path d="M210 600 C225 460, 295 360, 320 220 C338 120, 370 50, 410 -20" stroke="url(#routeGlow)" stroke-width="14" fill="none" stroke-linecap="round"/>
+                  <!-- 차량 위치 퍽(Puck) -->
+                  <g id="map-truck-puck" transform="translate(274, 345)">
+                    <circle cx="0" cy="0" r="24" fill="rgba(10,132,255,0.22)"/>
+                    <circle cx="0" cy="0" r="14" fill="#ffffff" stroke="rgba(0,0,0,0.25)" stroke-width="1.5"/>
+                    <path d="M0 -9 L6.5 6 L0 2.5 L-6.5 6 Z" fill="#0a84ff"/>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- 상단 오버레이: 제한속도 표지판 & 주행 상태 -->
+              <div class="map-overlay-top">
+                <div class="eu-speed-sign" title="현재 도로 제한속도">80</div>
+                <div class="glass-pill" id="dash-drive-pill">
+                  <span class="status-dot" id="dash-status-dot"></span>
+                  <span id="dash-drive-text">정차 · 대기 중</span>
+                </div>
+              </div>
+
+              <!-- 하단 플로팅 텔레메트리 글래스 패널 -->
+              <div class="telemetry-hud-glass">
+                <div class="hud-top-row">
+                  <div class="hud-speed-wrap">
+                    <span class="hud-speed-num" id="dash-speed">0</span>
+                    <div class="hud-speed-meta">
+                      <span class="unit">km/h</span>
+                      <span class="sub">ETS2 / ATS</span>
+                    </div>
+                  </div>
+
+                  <!-- 기어 R / N / D 세그먼트 -->
+                  <div class="gear-segmented">
+                    <span class="gear-cell" id="gear-cell-R">R</span>
+                    <span class="gear-cell active-N" id="gear-cell-N">N</span>
+                    <span class="gear-cell" id="gear-cell-D">D</span>
+                  </div>
+                </div>
+
+                <!-- 연료 & 조향각 미니 바 -->
+                <div class="hud-bars-grid">
+                  <div class="hud-bar-item">
+                    <div class="hud-bar-head">
+                      <span>연료</span>
+                      <strong id="dash-fuel-text">78% · 936 km</strong>
+                    </div>
+                    <div class="slim-track">
+                      <div class="slim-fill" id="dash-fuel-bar" style="width:78%"></div>
+                    </div>
+                  </div>
+
+                  <div class="hud-bar-item">
+                    <div class="hud-bar-head">
+                      <span>조향각</span>
+                      <strong id="dash-steer-text">0°</strong>
+                    </div>
+                    <div class="steer-bar-track">
+                      <span class="steer-zero"></span>
+                      <span class="steer-dot" id="dash-steer-dot"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="hud-actions">
+                  <button class="ios-pill-btn primary" id="btn-dash-open-cam">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12.5" rx="3" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12.2" r="3" stroke="currentColor" stroke-width="2"/></svg>
+                    후방카메라
+                  </button>
+                  <button class="ios-pill-btn" id="btn-live-telemetry">
+                    실게임 연결
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 우측 상단: 정통 Apple Maps 턴바이턴 안내 카드 -->
+            <div class="cp-card dash-turn-card" data-nav="maps">
+              <div class="turn-header-green">
+                <div class="turn-glyph">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 19V9C9 7.343 10.343 6 12 6H18M18 6L14.5 2.5M18 6L14.5 9.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="turn-info">
+                  <div class="turn-dist">1.4 km</div>
+                  <div class="turn-road">
+                    <span class="hwy-shield">A7</span>
+                    함부르크 물류터미널 방면
+                  </div>
+                </div>
+              </div>
+              <div class="turn-eta-footer">
+                <div class="eta-col">
+                  <strong id="eta-arrival">19:48</strong>
+                  <span>도착 예정</span>
+                </div>
+                <div class="eta-divider"></div>
+                <div class="eta-col">
+                  <strong>1시간 52분</strong>
+                  <span>남은 시간</span>
+                </div>
+                <div class="eta-divider"></div>
+                <div class="eta-col">
+                  <strong>142 km</strong>
+                  <span>남은 거리</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 우측 하단: 정통 CarPlay Now Playing 카드 -->
+            <div class="cp-card dash-media-card" id="dash-media-card" data-brand="spotify">
+              <div class="media-ambient-glow"></div>
+
+              <div class="mini-media-top">
+                <div class="ios-segment compact">
+                  <button class="seg-btn active" data-platform="spotify">Spotify</button>
+                  <button class="seg-btn" data-platform="apple">Apple</button>
+                  <button class="seg-btn" data-platform="youtube">YouTube</button>
+                </div>
+                <button class="text-link-btn" data-nav="media">전체화면 ›</button>
+              </div>
+
+              <div class="mini-media-body" data-nav="media">
+                <div class="cover-art mini" id="mini-cover"></div>
+                <div class="mini-track-meta">
+                  <div class="mini-track-title" id="mini-title">Midnight Highway (ETS2 Mix)</div>
+                  <div class="mini-track-artist" id="mini-artist">Euro Truck Synth · Spotify</div>
+                </div>
+                <div class="eq-bars" id="mini-eq">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+
+              <div class="mini-transport">
+                <button class="transport-icon" data-media-action="prev" title="이전">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+                <button class="transport-icon play-btn" id="mini-play-btn" data-media-action="toggle" title="재생/일시정지"></button>
+                <button class="transport-icon" data-media-action="next" title="다음">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zm-10 12l8.5-6L6 6z"/></svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: APP LAUNCHER GRID ==================== -->
+        <section class="cp-view" id="view-grid">
+          <div class="launcher-stage">
+            <div class="launcher-grid">
+              <button class="app-tile" data-nav="dashboard">
+                <span class="tile-icon grad-dash">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="9" height="16" rx="2.2"/><rect x="14" y="4" width="7" height="7" rx="1.8"/><rect x="14" y="13" width="7" height="7" rx="1.8"/></svg>
+                </span>
+                <span class="tile-name">대시보드</span>
+              </button>
+
+              <button class="app-tile" data-nav="maps">
+                <span class="tile-icon grad-maps">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5L4.8 19.8L12 16.4L19.2 19.8L12 2.5Z"/></svg>
+                </span>
+                <span class="tile-name">지도</span>
+              </button>
+
+              <button class="app-tile" data-nav="camera">
+                <span class="tile-icon grad-cam">
+                  <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12.5" rx="3" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12.3" r="3.2" stroke="#fff" stroke-width="2"/><circle cx="17.2" cy="9.2" r="1.2" fill="#ff453a"/></svg>
+                </span>
+                <span class="tile-name">후방카메라</span>
+              </button>
+
+              <button class="app-tile" data-open-platform="spotify">
+                <span class="tile-icon grad-spotify">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M5.5 9.8C9.8 8.4 14.9 8.7 18.8 10.7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M6.8 13.4C10.3 12.3 14.4 12.6 17.5 14.3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M8.1 16.8C10.8 16 13.9 16.3 16.2 17.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span class="tile-name">Spotify</span>
+              </button>
+
+              <button class="app-tile" data-open-platform="apple">
+                <span class="tile-icon grad-apple">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M9 17.5V6.5L19 4.5V15.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="6.8" cy="17.5" r="2.4" fill="#fff"/>
+                    <circle cx="16.8" cy="15.5" r="2.4" fill="#fff"/>
+                  </svg>
+                </span>
+                <span class="tile-name">Apple Music</span>
+              </button>
+
+              <button class="app-tile" data-open-platform="youtube">
+                <span class="tile-icon grad-youtube">
+                  <svg viewBox="0 0 24 24" fill="#fff"><path d="M9.5 7.8L17.2 12L9.5 16.2V7.8Z"/></svg>
+                </span>
+                <span class="tile-name">YouTube</span>
+              </button>
+
+              <button class="app-tile" id="tile-live-connect">
+                <span class="tile-icon grad-telemetry">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 16A8 8 0 0 1 20 16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M12 16L16.5 10.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="12" cy="16" r="2" fill="#fff"/>
+                  </svg>
+                </span>
+                <span class="tile-name">실게임 연결</span>
+              </button>
+
+              <button class="app-tile" id="tile-theme-toggle">
+                <span class="tile-icon grad-theme">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="7" stroke="#fff" stroke-width="2"/>
+                    <path d="M12 5A7 7 0 0 1 12 19Z" fill="#fff"/>
+                  </svg>
+                </span>
+                <span class="tile-name">다크 / 라이트</span>
+              </button>
+            </div>
+            <div class="launcher-dots"><span class="active"></span><span></span></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: MEDIA HUB ==================== -->
+        <section class="cp-view" id="view-media">
+          <div class="media-app-shell">
+            <header class="cp-topbar">
+              <button class="back-btn" data-nav="dashboard">‹ 대시보드</button>
+
+              <div class="ios-segment">
+                <button class="seg-btn active" data-platform="spotify">Spotify</button>
+                <button class="seg-btn" data-platform="apple">Apple Music</button>
+                <button class="seg-btn" data-platform="youtube">YouTube</button>
+              </div>
+
+              <div class="glass-pill" id="media-conn-pill">Spotify · Mock</div>
+            </header>
+
+            <div class="media-workspace">
+              <!-- 좌측: 플레이어 스테이지 -->
+              <div class="cp-card media-player-card" id="media-player-card" data-brand="spotify">
+                <div class="media-ambient-glow"></div>
+
+                <!-- YouTube IFrame Player -->
+                <div class="yt-frame-wrap" id="yt-frame-wrap">
+                  <div id="yt-player"></div>
+                  <div class="yt-tip" id="yt-tip">
+                    일부 영상은 게시자 설정으로 외부 재생이 제한될 수 있습니다. 다른 영상이나 검색어로 테스트해 보세요.
+                  </div>
+                </div>
+
+                <!-- Spotify / Apple Music Now Playing Stage -->
+                <div class="audio-stage" id="audio-stage">
+                  <div class="audio-hero">
+                    <div class="cover-art large" id="full-cover"></div>
+                    <div class="audio-meta">
+                      <span class="platform-tag" id="full-platform-tag">SPOTIFY</span>
+                      <h2 id="full-title">Midnight Highway (ETS2 Mix)</h2>
+                      <p id="full-artist">Euro Truck Synth</p>
+                      <div class="eq-bars large" id="full-eq">
+                        <span></span><span></span><span></span><span></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="scrubber-wrap">
+                    <div class="slim-track thick">
+                      <div class="slim-fill" id="media-progress-bar" style="width:18%"></div>
+                    </div>
+                    <div class="scrubber-times">
+                      <span id="media-cur">0:42</span>
+                      <span id="media-dur">3:50</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 하단 통합 컨트롤러 -->
+                <div class="player-footer">
+                  <div class="mini-transport compact">
+                    <button class="transport-icon" data-media-action="prev" title="이전">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                    </button>
+                    <button class="transport-icon play-btn" id="full-play-btn" data-media-action="toggle" title="재생/일시정지"></button>
+                    <button class="transport-icon" data-media-action="next" title="다음">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zm-10 12l8.5-6L6 6z"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="volume-slider-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                    <input type="range" id="media-volume" min="0" max="100" value="75" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 우측: 검색/URL/SDK 설정 + 플레이리스트 -->
+              <div class="cp-card media-queue-card">
+                <!-- YouTube URL/검색 도구 -->
+                <div class="platform-tool-panel" id="tool-youtube" hidden>
+                  <div class="panel-label">YouTube URL / 영상 ID / 검색어</div>
+                  <div class="input-row">
+                    <input type="text" class="cp-input" id="yt-input" placeholder="유튜브 링크 또는 검색어 입력" />
+                    <button class="ios-pill-btn primary" id="btn-yt-load">재생</button>
+                  </div>
+                </div>
+
+                <!-- Spotify SDK 연결 도구 -->
+                <div class="platform-tool-panel" id="tool-spotify">
+                  <div class="panel-label">Spotify Web Playback SDK (미입력 시 Mock 동작)</div>
+                  <div class="input-row">
+                    <input type="password" class="cp-input" id="spotify-token" placeholder="OAuth Access Token 입력" />
+                    <button class="ios-pill-btn" id="btn-spotify-connect">연결</button>
+                  </div>
+                </div>
+
+                <!-- Apple MusicKit 연결 도구 -->
+                <div class="platform-tool-panel" id="tool-apple" hidden>
+                  <div class="panel-label">Apple MusicKit JS (미입력 시 Mock 동작)</div>
+                  <div class="input-row">
+                    <input type="password" class="cp-input" id="apple-token" placeholder="Developer Token 입력" />
+                    <button class="ios-pill-btn" id="btn-apple-connect">연결</button>
+                  </div>
+                </div>
+
+                <div class="panel-label" style="margin-top:4px;">주행 플레이리스트</div>
+                <div class="queue-list" id="playlist-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: REAR CAMERA ==================== -->
+        <section class="cp-view" id="view-camera">
+          <div class="camera-shell">
+            <video id="rear-video" autoplay playsinline muted></video>
+            <canvas id="rear-canvas"></canvas>
+
+            <div class="cam-hud-row top">
+              <div class="cam-chip">
+                <span class="rec-pulse"></span>
+                <span>REAR CAM · PAS</span>
+                <span class="cam-gear-tag" id="cam-gear-tag">R</span>
+              </div>
+
+              <div class="cam-btn-group">
+                <button class="ios-pill-btn dark" id="btn-toggle-webcam">OBS 가상카메라 / 웹캠</button>
+                <button class="ios-pill-btn danger" id="btn-close-cam">닫기</button>
+              </div>
+            </div>
+
+            <div class="cam-hud-row bottom">
+              <div class="cam-chip warn">후방 사각지대 및 트레일러 꺾임 각도를 직접 확인하세요</div>
+              <div class="cam-chip" id="cam-steer-chip">조향각 0° (직진)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: FULL MAPS ==================== -->
+        <section class="cp-view" id="view-maps">
+          <div class="maps-layout">
+            <div class="cp-card maps-canvas">
+              <svg class="map-svg" viewBox="0 0 700 540" preserveAspectRatio="xMidYMid slice">
+                <path d="M-20 400 L720 330 M-20 190 L720 150 M160 -20 L230 560 M520 -20 L460 560" stroke="var(--map-road-minor)" stroke-width="14" fill="none"/>
+                <path d="M180 560 C230 410, 340 310, 410 180 C450 105, 495 45, 550 -20" stroke="var(--map-road-major)" stroke-width="50" fill="none" stroke-linecap="round"/>
+                <path d="M180 560 C230 410, 340 310, 410 180 C450 105, 495 45, 550 -20" stroke="#0a84ff" stroke-width="14" fill="none" stroke-linecap="round"/>
+                <circle cx="515" cy="36" r="11" fill="#30d158" stroke="#fff" stroke-width="3"/>
+                <g transform="translate(330, 290) rotate(26)">
+                  <circle cx="0" cy="0" r="24" fill="rgba(10,132,255,0.22)"/>
+                  <circle cx="0" cy="0" r="14" fill="#fff"/>
+                  <path d="M0 -9 L6.5 6 L0 2.5 L-6.5 6 Z" fill="#0a84ff"/>
+                </g>
+              </svg>
+              <div class="map-overlay-top">
+                <div class="cam-chip" style="background:rgba(28,107,48,0.92);">↱ 1.4 km 후 A7 우측 진출</div>
+                <div class="eu-speed-sign">80</div>
+              </div>
+            </div>
+
+            <div class="cp-card maps-info-card">
+              <div>
+                <div class="panel-label">현재 운송 정보</div>
+                <h2 class="cargo-dest">함부르크 물류터미널</h2>
+                <div class="cargo-rows">
+                  <div><span>출발지</span><strong>베를린 (Berlin)</strong></div>
+                  <div><span>화물</span><strong>정밀 기계 부품 (22 t)</strong></div>
+                  <div><span>남은 거리</span><strong>142 km</strong></div>
+                  <div><span>도착 예정</span><strong>1시간 52분</strong></div>
+                </div>
+              </div>
+              <div class="sdk-hint">
+                3단계에서 ETS2/ATS Telemetry Server를 연결하면 실제 내비게이션 제한속도·남은 거리·도착 예정 시간이 자동 반영됩니다.
+              </div>
+              <button class="ios-pill-btn primary" data-nav="dashboard">대시보드로 돌아가기</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       DEVELOPER TEST CONTROLLER (접기/펼치기 + 키보드 단축키 지원)
+       ======================================================================== -->
+  <div class="dev-bar" id="dev-bar">
+    <div class="dev-head">
+      <div class="dev-title">
+        <span class="dev-dot"></span>
+        개발자 테스트 컨트롤러
+        <span class="dev-keys">단축키: 기어 [R/N/D] · 조향 [←/→] · 가속/감속 [↑/↓]</span>
+      </div>
+      <button class="dev-toggle-btn" id="btn-dev-collapse">접기</button>
+    </div>
+
+    <div class="dev-body" id="dev-body">
+      <div class="dev-group">
+        <span>기어</span>
+        <div class="sim-gears">
+          <button class="sim-gear" data-gear="R">R</button>
+          <button class="sim-gear active" data-gear="N">N</button>
+          <button class="sim-gear" data-gear="D">D</button>
+        </div>
+      </div>
+
+      <div class="dev-group">
+        <span>속도</span>
+        <input type="range" id="sim-speed" min="0" max="130" value="0" />
+        <strong id="sim-speed-val">0 km/h</strong>
+      </div>
+
+      <div class="dev-group">
+        <span>조향각</span>
+        <input type="range" id="sim-steer" min="-45" max="45" value="0" />
+        <strong id="sim-steer-val">0°</strong>
+        <button class="mini-reset-btn" id="btn-steer-zero">중앙</button>
+      </div>
+
+      <div class="dev-group">
+        <span>연료</span>
+        <input type="range" id="sim-fuel" min="0" max="100" value="78" />
+        <strong id="sim-fuel-val">78%</strong>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
